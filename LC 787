@@ -1,0 +1,59 @@
+
+class Solution {
+    public int findCheapestPrice(
+        int n, int[][] flights, int src,
+        int dst, int k
+    ) {
+
+        // Build adjacency list
+        List<int[]>[] adj = new ArrayList[n];
+
+        for (int i = 0; i < n; i++) {
+            adj[i] = new ArrayList<>();
+        }
+
+        for (int[] flight : flights) {
+            adj[flight[0]].add(
+                new int[]{flight[1], flight[2]}
+            );
+        }
+
+        // {cost, node, stops}
+        PriorityQueue<int[]> pq = new PriorityQueue<>(
+            (a, b) -> Integer.compare(a[0], b[0])
+        );
+
+        pq.offer(new int[]{0, src, 0});
+
+        while (!pq.isEmpty()) {
+
+            int[] curr = pq.poll();
+
+            int cost = curr[0];
+            int node = curr[1];
+            int stops = curr[2];
+
+            if (node == dst) {
+                return cost;
+            }
+
+            // At most k stops means k + 1 flights
+            if (stops > k) continue;
+
+            for (int[] edge : adj[node]) {
+
+                int next = edge[0];
+                int price = edge[1];
+
+                pq.offer(new int[]{
+                    cost + price,
+                    next,
+                    stops + 1
+                });
+            }
+        }
+
+        return -1;
+    }
+}
+  
